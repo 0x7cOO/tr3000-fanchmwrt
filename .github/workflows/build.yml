@@ -120,6 +120,25 @@ jobs:
           echo "===== passwall2 / openclash / openlist / store ====="
           ./scripts/feeds list -n 2>/dev/null | grep -Ei "passwall|openclash|openlist|luci-app-store|taskd" || true
 
+      - name: Resolve duplicate packages between feeds
+        run: |
+          cd openwrt
+          # passwall-packages 自带 xray-core / v2ray-geodata / sing-box 等，
+          # 与 feeds/packages 同名时只保留 passwall 版本，避免 "Duplicate package name"。
+          for d in package/feeds/passwallpkgs/*; do
+            [ -d "$d" ] || continue
+            n="$(basename "$d")"
+            for other in package/feeds/*/"$n"; do
+              case "$other" in
+                */passwallpkgs/*) continue ;;
+              esac
+              if [ -e "$other" ]; then
+                echo "dedup: $other (keep passwallpkgs)"
+                rm -rf "$other"
+              fi
+            done
+          done
+
       - name: Apply build config
         run: |
           cd openwrt
