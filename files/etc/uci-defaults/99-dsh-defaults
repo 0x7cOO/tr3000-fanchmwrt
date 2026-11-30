@@ -1,0 +1,8 @@
+#!/bin/sh
+# 首次启动的默认设置（FanchmWrt / Cudy TR3000-256MB）
+# 任何一步失败都不阻塞开机
+uci -q set system.@system[0].hostname='FanchmWrt-TR3000' || true
+uci -q set system.@system[0].timezone='CST-8' || true
+uci -q set system.@system[0].zonename='Asia/Shanghai' || true
+uci -q commit system || true
+exit 0
